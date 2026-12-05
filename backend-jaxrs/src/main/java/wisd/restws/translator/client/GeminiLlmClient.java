@@ -4,7 +4,6 @@ import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.json.Json;
-import jakarta.json.JsonArray;
 import jakarta.json.JsonObject;
 import jakarta.json.JsonReader;
 import wisd.restws.translator.config.AppConfig;
@@ -16,7 +15,6 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 
 @ApplicationScoped
@@ -36,75 +34,50 @@ public class GeminiLlmClient implements LlmClient {
 
     @Override
     public String generate(String systemPrompt, String userText) {
-        String apiKey = appConfig.getGeminiApiKey();
-        String endpoint = appConfig.getGeminiEndpointUrl();
-        String payload = buildRequestBody(systemPrompt, userText);
-
         HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(endpoint))
+                .uri(URI.create(appConfig.getGeminiEndpointUrl()))
                 .timeout(Duration.ofSeconds(appConfig.getTimeoutSeconds()))
-                .header("Content-Type", "application/json; charset=UTF-8")
-                .header("x-goog-api-key", apiKey)
-                .POST(HttpRequest.BodyPublishers.ofString(payload, StandardCharsets.UTF_8))
+                .header("Content-Type", "application/json")
+                .header("x-goog-api-key", appConfig.getGeminiApiKey())
+                .POST(HttpRequest.BodyPublishers.ofString(buildRequestBody(systemPrompt, userText)))
                 .build();
 
         try {
-            HttpResponse<String> response = httpClient.send(
-                    request,
-                    HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8)
-            );
+            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
             if (response.statusCode() < 200 || response.statusCode() >= 300) {
-                throw new TranslationException(
-                        502,
-                        "Gemini API returned HTTP " + response.statusCode() + "."
-                );
+                throw new TranslationException(502, "Gemini API returned HTTP " + response.statusCode() + ".");
             }
 
-            return extractTranslatedText(response.body());
-
-        } catch (TranslationException e) {
-            throw e;
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new TranslationException(502, "Request to Gemini API was interrupted.", e);
-        } catch (IOException e) {
+            return extractText(response.body());
+        } catch (IOException | InterruptedException e) {
+            if (e instanceof InterruptedException) Thread.currentThread().interrupt();
             throw new TranslationException(502, "Failed to communicate with Gemini API.", e);
         }
     }
 
     private String buildRequestBody(String systemPrompt, String userText) {
-        JsonObject body = Json.createObjectBuilder()
-                .add("system_instruction", Json.createObjectBuilder()
-                        .add("parts", Json.createArrayBuilder()
-                                .add(Json.createObjectBuilder().add("text", systemPrompt))))
-                .add("contents", Json.createArrayBuilder()
-                        .add(Json.createObjectBuilder()
-                                .add("parts", Json.createArrayBuilder()
-                                        .add(Json.createObjectBuilder().add("text", userText)))))
-                .build();
-        return body.toString();
+        return Json.createObjectBuilder()
+                .add("system_instruction", wrapText(systemPrompt))
+                .add("contents", Json.createArrayBuilder().add(wrapText(userText)))
+                .build()
+                .toString();
     }
 
-    private String extractTranslatedText(String responseBody) {
-        try (JsonReader reader = Json.createReader(new StringReader(responseBody))) {
-            JsonObject root = reader.readObject();
-            JsonArray candidates = root.getJsonArray("candidates");
+    private JsonObject wrapText(String text) {
+        return Json.createObjectBuilder()
+                .add("parts", Json.createArrayBuilder()
+                        .add(Json.createObjectBuilder().add("text", text)))
+                .build();
+    }
 
-            if (candidates == null || candidates.isEmpty()) {
-                throw new TranslationException(502, "Gemini API returned no candidates.");
-            }
-
-            JsonObject content = candidates.getJsonObject(0).getJsonObject("content");
-            JsonArray parts = content.getJsonArray("parts");
-
-            if (parts == null || parts.isEmpty()) {
-                throw new TranslationException(502, "Gemini API returned empty content parts.");
-            }
-
-            return parts.getJsonObject(0).getString("text");
-        } catch (TranslationException e) {
-            throw e;
+    private String extractText(String json) {
+        try (JsonReader reader = Json.createReader(new StringReader(json))) {
+            return reader.readObject()
+                    .getJsonArray("candidates").getJsonObject(0)
+                    .getJsonObject("content")
+                    .getJsonArray("parts").getJsonObject(0)
+                    .getString("text");
         } catch (Exception e) {
             throw new TranslationException(502, "Failed to parse Gemini API response.", e);
         }

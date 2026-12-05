@@ -62,7 +62,7 @@ public class TranslatorServiceImpl implements TranslatorService {
                 + "Translate the user's text from " + sourceLang
                 + " into natural, everyday Moroccan Arabic dialect (Darija). "
                 + "STRICT RULES: "
-                + "1. Write ONLY in Arabic script (الحروف العربية). NEVER use Latin letters, French alphabet, or Arabizi (for example, write \"كيف داير؟\" instead of \"Kif rak?\"). "
+                + "1. Write ONLY in Arabic script. NEVER use Latin letters, French alphabet, or Arabizi. "
                 + "2. Return ONLY the translated text with no explanations, no transliteration, no quotes, and no introductory phrases.";
     }
 }
