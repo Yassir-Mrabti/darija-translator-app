@@ -8,6 +8,13 @@ public class TranslationResponse {
 
     public TranslationResponse(){}
 
+    public TranslationResponse(String originalText, String translatedText, String sourceLang, String targetLang) {
+        this.originalText = originalText;
+        this.translatedText = translatedText;
+        this.sourceLang = sourceLang;
+        this.targetLang = targetLang;
+    }
+
     public String getOriginalText() {
         return originalText;
     }
