@@ -1,5 +1,7 @@
+D:\WISD\S1\INTERO-EXCHANGE_DATA\projects\darija-translator-rest\backend-jaxrs\src\main\java\wisd\restws\translator\client\GeminiLlmClient.java
 D:\WISD\S1\INTERO-EXCHANGE_DATA\projects\darija-translator-rest\backend-jaxrs\src\main\java\wisd\restws\translator\client\LlmClient.java
 D:\WISD\S1\INTERO-EXCHANGE_DATA\projects\darija-translator-rest\backend-jaxrs\src\main\java\wisd\restws\translator\client\MockLlmClient.java
+D:\WISD\S1\INTERO-EXCHANGE_DATA\projects\darija-translator-rest\backend-jaxrs\src\main\java\wisd\restws\translator\config\AppConfig.java
 D:\WISD\S1\INTERO-EXCHANGE_DATA\projects\darija-translator-rest\backend-jaxrs\src\main\java\wisd\restws\translator\config\CorsFilter.java
 D:\WISD\S1\INTERO-EXCHANGE_DATA\projects\darija-translator-rest\backend-jaxrs\src\main\java\wisd\restws\translator\config\JaxRsApplication.java
 D:\WISD\S1\INTERO-EXCHANGE_DATA\projects\darija-translator-rest\backend-jaxrs\src\main\java\wisd\restws\translator\dto\ErrorResponse.java

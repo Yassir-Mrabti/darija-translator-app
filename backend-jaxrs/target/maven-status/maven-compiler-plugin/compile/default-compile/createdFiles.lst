@@ -8,5 +8,7 @@ wisd\restws\translator\resource\TranslatorResource.class
 wisd\restws\translator\dto\TranslationRequest.class
 wisd\restws\translator\client\LlmClient.class
 wisd\restws\translator\config\CorsFilter.class
+wisd\restws\translator\client\GeminiLlmClient.class
+wisd\restws\translator\config\AppConfig.class
 wisd\restws\translator\client\MockLlmClient.class
 wisd\restws\translator\service\TranslatorService.class
