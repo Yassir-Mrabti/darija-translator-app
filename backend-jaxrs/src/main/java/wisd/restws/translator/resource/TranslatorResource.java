@@ -1,5 +1,6 @@
 package wisd.restws.translator.resource;
 
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
@@ -35,6 +36,7 @@ public class TranslatorResource {
 
     @POST
     @Path("/translate")
+    @RolesAllowed("USER")
     public Response translate(TranslationRequest request) {
         TranslationResponse result = translatorService.translate(request);
         return Response.ok(result).build();
