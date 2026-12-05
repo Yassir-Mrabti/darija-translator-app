@@ -1,0 +1,12 @@
+D:\WISD\S1\INTERO-EXCHANGE_DATA\projects\darija-translator-rest\backend-jaxrs\src\main\java\wisd\restws\translator\client\LlmClient.java
+D:\WISD\S1\INTERO-EXCHANGE_DATA\projects\darija-translator-rest\backend-jaxrs\src\main\java\wisd\restws\translator\client\MockLlmClient.java
+D:\WISD\S1\INTERO-EXCHANGE_DATA\projects\darija-translator-rest\backend-jaxrs\src\main\java\wisd\restws\translator\config\CorsFilter.java
+D:\WISD\S1\INTERO-EXCHANGE_DATA\projects\darija-translator-rest\backend-jaxrs\src\main\java\wisd\restws\translator\config\JaxRsApplication.java
+D:\WISD\S1\INTERO-EXCHANGE_DATA\projects\darija-translator-rest\backend-jaxrs\src\main\java\wisd\restws\translator\dto\ErrorResponse.java
+D:\WISD\S1\INTERO-EXCHANGE_DATA\projects\darija-translator-rest\backend-jaxrs\src\main\java\wisd\restws\translator\dto\TranslationRequest.java
+D:\WISD\S1\INTERO-EXCHANGE_DATA\projects\darija-translator-rest\backend-jaxrs\src\main\java\wisd\restws\translator\dto\TranslationResponse.java
+D:\WISD\S1\INTERO-EXCHANGE_DATA\projects\darija-translator-rest\backend-jaxrs\src\main\java\wisd\restws\translator\exception\GlobalExceptionMapper.java
+D:\WISD\S1\INTERO-EXCHANGE_DATA\projects\darija-translator-rest\backend-jaxrs\src\main\java\wisd\restws\translator\exception\TranslationException.java
+D:\WISD\S1\INTERO-EXCHANGE_DATA\projects\darija-translator-rest\backend-jaxrs\src\main\java\wisd\restws\translator\resource\TranslatorResource.java
+D:\WISD\S1\INTERO-EXCHANGE_DATA\projects\darija-translator-rest\backend-jaxrs\src\main\java\wisd\restws\translator\service\TranslatorService.java
+D:\WISD\S1\INTERO-EXCHANGE_DATA\projects\darija-translator-rest\backend-jaxrs\src\main\java\wisd\restws\translator\service\TranslatorServiceImpl.java

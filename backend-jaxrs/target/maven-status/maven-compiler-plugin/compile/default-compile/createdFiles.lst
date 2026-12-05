@@ -1,0 +1,12 @@
+wisd\restws\translator\config\JaxRsApplication.class
+wisd\restws\translator\dto\ErrorResponse.class
+wisd\restws\translator\service\TranslatorServiceImpl.class
+wisd\restws\translator\dto\TranslationResponse.class
+wisd\restws\translator\exception\TranslationException.class
+wisd\restws\translator\exception\GlobalExceptionMapper.class
+wisd\restws\translator\resource\TranslatorResource.class
+wisd\restws\translator\dto\TranslationRequest.class
+wisd\restws\translator\client\LlmClient.class
+wisd\restws\translator\config\CorsFilter.class
+wisd\restws\translator\client\MockLlmClient.class
+wisd\restws\translator\service\TranslatorService.class

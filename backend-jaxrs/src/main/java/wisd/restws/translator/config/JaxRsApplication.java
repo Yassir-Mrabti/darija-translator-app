@@ -1,9 +1,9 @@
-package wisd.restws.darijatranslatorrest;
+package wisd.restws.translator.config;
 
 import jakarta.ws.rs.ApplicationPath;
 import jakarta.ws.rs.core.Application;
 
 @ApplicationPath("/api")
-public class HelloApplication extends Application {
+public class JaxRsApplication extends Application {
 
 }
