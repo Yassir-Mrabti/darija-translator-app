@@ -1,0 +1,24 @@
+# Java / Maven
+target/
+*.war
+*.jar
+*.class
+
+# IDEs (IntelliJ / VS Code)
+.idea/
+*.iml
+.vscode/
+
+# React Native / Expo / Node
+node_modules/
+.expo/
+dist/
+npm-debug.*
+
+# Environment / Secrets
+.env
+.env.local
+
+# OS files
+.DS_Store
+Thumbs.db

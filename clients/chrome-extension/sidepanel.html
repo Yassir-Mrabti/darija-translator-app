@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+    body { margin: 0; padding: 16px; background: #f5f5f5; color: #111; }
+    h1 { font-size: 18px; margin: 0 0 12px; }
+    .langs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .pill {
+      border: none; padding: 5px 12px; border-radius: 999px;
+      background: #e5e5e5; color: #333; font-size: 12px; cursor: pointer;
+    }
+    .pill.active { background: #111; color: #fff; font-weight: 600; }
+    textarea {
+      width: 100%; min-height: 110px; padding: 10px; border-radius: 8px;
+      border: 1px solid #ddd; resize: vertical; font-size: 14px; margin-bottom: 10px;
+    }
+    .actions { display: flex; gap: 8px; }
+    .btn {
+      padding: 10px 16px; border: none; border-radius: 999px;
+      font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    #translateBtn { flex: 1; background: #111; color: #fff; }
+    #micBtn { background: #e5e5e5; color: #111; }
+    #micBtn.listening { background: #d32f2f; color: #fff; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    #resultCard {
+      display: none; margin-top: 12px; padding: 12px; border-radius: 8px;
+      background: #eef7ee;
+    }
+    #resultText { font-size: 20px; direction: rtl; text-align: right; margin-bottom: 10px; }
+    .result-actions { display: flex; gap: 8px; }
+    .mini-btn {
+      border: none; padding: 6px 12px; border-radius: 999px;
+      background: #d6ecd6; color: #1b5e20; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    #error {
+      display: none; margin-top: 12px; padding: 10px; border-radius: 8px;
+      background: #fdecea; color: #b71c1c; font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Darija Translator</h1>
+
+  <div class="langs">
+    <button class="pill active" data-lang="">Auto</button>
+    <button class="pill" data-lang="English">English</button>
+    <button class="pill" data-lang="French">French</button>
+    <button class="pill" data-lang="Spanish">Spanish</button>
+  </div>
+
+  <textarea id="inputText" placeholder="Select text, write, or click Speak..."></textarea>
+
+  <div class="actions">
+    <button id="micBtn" class="btn">🎙️ Speak</button>
+    <button id="translateBtn" class="btn">Translate</button>
+  </div>
+
+  <div id="error"></div>
+
+  <div id="resultCard">
+    <div id="resultText"></div>
+    <div class="result-actions">
+      <button id="speakBtn" class="mini-btn">🔊 Read Aloud</button>
+      <button id="copyBtn" class="mini-btn">Copy</button>
+    </div>
+  </div>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>
