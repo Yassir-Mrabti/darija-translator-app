@@ -1,5 +1,4 @@
-const API_URL = 'http://localhost:8080/darija-translator/api/translator/translate';
-const AUTH = 'Basic ' + btoa('wisd:wisd2026');
+const API_BASE = 'http://localhost:8080/darija-translator/api/translator';
 
 const SPEECH_LANGS = {
   '': 'en-US',
@@ -8,6 +7,19 @@ const SPEECH_LANGS = {
   Spanish: 'es-ES',
 };
 
+// Views & auth elements
+const micNotice = document.getElementById('micNotice');
+const loginView = document.getElementById('loginView');
+const appView = document.getElementById('appView');
+const loginForm = document.getElementById('loginForm');
+const usernameInput = document.getElementById('usernameInput');
+const passwordInput = document.getElementById('passwordInput');
+const loginBtn = document.getElementById('loginBtn');
+const loginError = document.getElementById('loginError');
+const userLabel = document.getElementById('userLabel');
+const logoutBtn = document.getElementById('logoutBtn');
+
+// Translator elements
 const inputText = document.getElementById('inputText');
 const translateBtn = document.getElementById('translateBtn');
 const micBtn = document.getElementById('micBtn');
@@ -18,6 +30,8 @@ const copyBtn = document.getElementById('copyBtn');
 const errorBox = document.getElementById('error');
 const pills = document.querySelectorAll('.pill');
 
+let authHeader = null;
+let authUser = '';
 let sourceLang = '';
 let recognition = null;
 let isListening = false;
@@ -27,15 +41,103 @@ if (new URLSearchParams(location.search).get('grantMic') === '1') {
   navigator.mediaDevices.getUserMedia({ audio: true })
     .then((stream) => {
       stream.getTracks().forEach((t) => t.stop());
-      resultText.textContent = 'Microphone enabled! Close this tab and use the Side Panel.';
-      resultText.style.direction = 'ltr';
-      resultText.style.textAlign = 'left';
-      resultCard.style.display = 'block';
+      micNotice.textContent = 'Microphone enabled! Close this tab and use the Side Panel.';
+      micNotice.classList.remove('hidden');
     })
-    .catch(() => showError('Microphone permission was denied.'));
+    .catch(() => {
+      micNotice.textContent = 'Microphone permission was denied.';
+      micNotice.classList.remove('hidden');
+    });
 }
 
-// --- 2. Language pills ---
+// --- 2. Authentication (WildFly Basic Auth + chrome.storage.session) ---
+function showLoginView(message = '') {
+  appView.classList.add('hidden');
+  loginView.classList.remove('hidden');
+  if (message) {
+    loginError.textContent = message;
+    loginError.classList.remove('hidden');
+  } else {
+    loginError.classList.add('hidden');
+  }
+  usernameInput.focus();
+}
+
+function showAppView() {
+  userLabel.textContent = authUser;
+  loginView.classList.add('hidden');
+  appView.classList.remove('hidden');
+  checkPendingTranslation();
+}
+
+// Restore existing session when Side Panel opens
+chrome.storage.session.get(['authHeader', 'authUser'], (stored) => {
+  if (stored.authHeader && stored.authUser) {
+    authHeader = stored.authHeader;
+    authUser = stored.authUser;
+    showAppView();
+  } else {
+    showLoginView();
+  }
+});
+
+loginForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const user = usernameInput.value.trim();
+  const pass = passwordInput.value;
+
+  if (!user || !pass) {
+    showLoginView('Please enter both username and password.');
+    return;
+  }
+
+  loginBtn.disabled = true;
+  loginBtn.textContent = 'Signing in...';
+  loginError.classList.add('hidden');
+
+  try {
+    const header = 'Basic ' + btoa(`${user}:${pass}`);
+    const res = await fetch(`${API_BASE}/health`, {
+      method: 'GET',
+      headers: { Authorization: header },
+    });
+
+    if (res.status === 401) {
+      showLoginView('Invalid username or password.');
+      return;
+    }
+    if (!res.ok) {
+      showLoginView(`Authentication failed (HTTP ${res.status}).`);
+      return;
+    }
+
+    authHeader = header;
+    authUser = user;
+    passwordInput.value = '';
+    await chrome.storage.session.set({ authHeader: header, authUser: user });
+    showAppView();
+  } catch (err) {
+    showLoginView('Could not connect to WildFly server.');
+  } finally {
+    loginBtn.disabled = false;
+    loginBtn.textContent = 'Sign In';
+  }
+});
+
+async function handleLogout(expiredMessage = '') {
+  stopSpeaking();
+  if (isListening && recognition) recognition.stop();
+  authHeader = null;
+  authUser = '';
+  passwordInput.value = '';
+  hideMessages();
+  await chrome.storage.session.remove(['authHeader', 'authUser']);
+  showLoginView(expiredMessage);
+}
+
+logoutBtn.addEventListener('click', () => handleLogout());
+
+// --- 3. Language pills ---
 pills.forEach((pill) => {
   pill.addEventListener('click', () => {
     pills.forEach((p) => p.classList.remove('active'));
@@ -46,8 +148,13 @@ pills.forEach((pill) => {
 
 translateBtn.addEventListener('click', () => handleTranslate(false));
 
-// --- 3. Translation (WildFly REST API) ---
+// --- 4. Translation (WildFly REST API) ---
 async function handleTranslate(autoSpeak = false) {
+  if (!authHeader) {
+    showLoginView();
+    return;
+  }
+
   const text = inputText.value.trim();
   if (!text) {
     showError('Type, speak, or select something to translate.');
@@ -61,18 +168,18 @@ async function handleTranslate(autoSpeak = false) {
   try {
     const payload = sourceLang ? { text, sourceLang } : { text };
 
-    const res = await fetch(API_URL, {
+    const res = await fetch(`${API_BASE}/translate`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
-        Authorization: AUTH,
+        Authorization: authHeader,
       },
       body: JSON.stringify(payload),
     });
 
     if (res.status === 401) {
-      showError('401 Unauthorized: Check username and password.');
+      handleLogout('Session expired or invalid credentials. Please sign in again.');
       return;
     }
 
@@ -83,7 +190,7 @@ async function handleTranslate(autoSpeak = false) {
     }
 
     resultText.textContent = data.translatedText;
-    resultCard.style.display = 'block';
+    resultCard.classList.remove('hidden');
 
     // Voice-to-voice: read the Darija translation aloud automatically
     if (autoSpeak) speakText(data.translatedText);
@@ -95,7 +202,7 @@ async function handleTranslate(autoSpeak = false) {
   }
 }
 
-// --- 4. Speech-to-Text (Microphone -> Translate -> Speak) ---
+// --- 5. Speech-to-Text (Microphone -> Translate -> Speak) ---
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
 micBtn.addEventListener('click', () => {
@@ -123,7 +230,7 @@ micBtn.addEventListener('click', () => {
   recognition.onresult = (event) => {
     const spoken = event.results[0][0].transcript;
     inputText.value = spoken;
-    handleTranslate(true); // autoSpeak = true for voice-to-voice
+    handleTranslate(true);
   };
 
   recognition.onerror = (event) => {
@@ -144,8 +251,7 @@ micBtn.addEventListener('click', () => {
   recognition.start();
 });
 
-// --- 5. Read Aloud (Text-to-Speech) & Copy ---
-// --- 5. Read Aloud (Text-to-Speech) & Copy ---
+// --- 6. Read Aloud (Text-to-Speech) & Copy ---
 let currentAudio = null;
 let stopRequested = false;
 
@@ -172,7 +278,7 @@ async function speakText(text) {
   stopSpeaking();
   stopRequested = false;
 
-  // 1. Use a native Arabic voice if the OS/browser provides one
+  // Use a native Arabic voice if available
   const arabicVoice = speechSynthesis.getVoices().find((v) => v.lang.startsWith('ar'));
   if (arabicVoice) {
     const utterance = new SpeechSynthesisUtterance(text);
@@ -185,7 +291,7 @@ async function speakText(text) {
     return;
   }
 
-  // 2. Portable fallback: fetch Arabic MP3 audio directly
+  // Fallback: fetch Arabic MP3 audio directly
   speakBtn.textContent = '⏹️ Stop';
   try {
     for (const chunk of splitText(text, 180)) {
@@ -239,17 +345,19 @@ copyBtn.addEventListener('click', async () => {
   setTimeout(() => (copyBtn.textContent = 'Copy'), 1200);
 });
 
-// --- 6. Right-click selection from background.js ---
+// --- 7. Right-click selection from background.js ---
 function applyIncomingText(data) {
-  if (!data || !data.text) return;
+  if (!data || !data.text || !authHeader) return;
   inputText.value = data.text;
   chrome.storage.local.remove('pendingTranslation');
   handleTranslate(false);
 }
 
-chrome.storage.local.get('pendingTranslation', ({ pendingTranslation }) => {
-  applyIncomingText(pendingTranslation);
-});
+function checkPendingTranslation() {
+  chrome.storage.local.get('pendingTranslation', ({ pendingTranslation }) => {
+    applyIncomingText(pendingTranslation);
+  });
+}
 
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'local' && changes.pendingTranslation?.newValue) {
@@ -259,12 +367,11 @@ chrome.storage.onChanged.addListener((changes, area) => {
 
 function showError(msg) {
   errorBox.textContent = msg;
-  errorBox.style.display = 'block';
+  errorBox.classList.remove('hidden');
 }
 
 function hideMessages() {
-  speechSynthesis.cancel();
-  speakBtn.textContent = '🔊 Read Aloud';
-  errorBox.style.display = 'none';
-  resultCard.style.display = 'none';
+  stopSpeaking();
+  errorBox.classList.add('hidden');
+  resultCard.classList.add('hidden');
 }
