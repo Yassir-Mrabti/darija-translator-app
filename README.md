@@ -191,8 +191,7 @@ darija-translator-rest/
 │   ├── react-native-client/ # Expo mobile app
 │   ├── php-client/          # PHP session-based web app
 │   └── python-client/       # Interactive Python CLI + requirements.txt
-├── docs/                    # UML diagrams
-├── pom.xml
+├── UML/                    # UML diagrams
 └── README.md
 ```
 
